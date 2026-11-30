@@ -1,0 +1,10 @@
+{
+  "id": "voorbeeld-gemeente",
+  "name": "Gemeente Voorbeeld",
+  "accent": "#7a1f45",
+  "badge": "VOORBEELD",
+  "contacts": [
+    ["Gemeente", "14 ‹netnummer›"],
+    ["Noodsteunpunt", "‹adres in de wijk›"]
+  ]
+}

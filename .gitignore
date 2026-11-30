@@ -46,3 +46,6 @@ handbook/.cache/
 
 # Full-size generated photos (scripts/gen_images.py)
 .image-raw/
+
+# Sales material: prospect lists and drafts are not for a public repository
+sales/

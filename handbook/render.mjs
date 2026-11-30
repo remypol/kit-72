@@ -118,8 +118,14 @@ const WEB_BAR = `<div class="webbar"><span>Dit is jouw noodhandboek.</span><butt
  * is meant to be served by the site: fonts come from /fonts and a print bar
  * is added. Without it the fonts are read from node_modules, for the local
  * PDF build.
+ *
+ * partner (optional) turns it into the edition an organisation hands out:
+ *   { name, accent, contacts: [[label, value], ...], badge }
+ * The name replaces the Kit-72 wordmark on page 1, the accent colours the
+ * header rule and the supply panel (it must be dark enough for white text),
+ * and up to two contact lines are added under "Wie bel je".
  */
-export function renderHtml(d, { web = false } = {}) {
+export function renderHtml(d, { web = false, partner = null } = {}) {
   const fontUrl = web
     ? { archivo: '/fonts/archivo-wdth.woff2', publicSans: '/fonts/public-sans-wght.woff2' }
     : { archivo: font('@fontsource-variable/archivo', 'archivo-latin-wdth-normal.woff2'), publicSans: font('@fontsource-variable/public-sans', 'public-sans-latin-wght-normal.woff2') };
@@ -156,6 +162,7 @@ export function renderHtml(d, { web = false } = {}) {
 @font-face{font-family:'Archivo Variable';font-weight:100 900;font-stretch:62% 125%;src:url('${fontUrl.archivo}') format('woff2-variations')}
 @font-face{font-family:'Public Sans Variable';font-weight:100 900;src:url('${fontUrl.publicSans}') format('woff2-variations')}
 @page{size:A4;margin:0}
+:root{--accent:${partner?.accent ?? '#0a7a43'}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:'Public Sans Variable',Arial,sans-serif;color:#10231b;font-size:9.4pt;line-height:1.4;background:#fff}
@@ -164,19 +171,20 @@ body{font-family:'Public Sans Variable',Arial,sans-serif;color:#10231b;font-size
 .page:last-child{break-after:auto}
 .page>footer{margin-top:auto}
 h1,h2,.big{font-family:'Archivo Variable',Arial,sans-serif;font-stretch:112%;font-weight:750;letter-spacing:-.02em}
-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:1.2mm solid #0a7a43;padding-bottom:3.5mm}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:1.2mm solid var(--accent);padding-bottom:3.5mm}
 .brand{display:flex;align-items:center;gap:2.2mm;font-family:'Archivo Variable';font-stretch:112%;font-weight:800;font-size:12pt}
+.brand.partner{font-size:13pt;color:var(--accent)}
 .over{font-size:8.6pt;color:#43544b;margin-top:2.4mm}
 h1{font-size:21pt;line-height:1.05}
 .place{font-family:'Archivo Variable',Arial,sans-serif;font-stretch:112%;font-weight:600;font-size:11pt;margin-top:.6mm}
 .meta{text-align:right;font-size:8pt;color:#43544b;white-space:nowrap}
 .meta strong{color:#10231b;font-size:9pt}
 .top{display:grid;grid-template-columns:86mm 1fr;gap:6mm}
-.sign{background:#0a7a43;color:#fff;border-radius:3mm;padding:4.5mm 5mm 2.5mm}
+.sign{background:var(--accent);color:#fff;border-radius:3mm;padding:4.5mm 5mm 2.5mm}
 .sign h2{font-size:10.5pt;padding-bottom:2mm;border-bottom:.6mm solid #fff}
-.sign .row{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;padding:2.1mm 0;border-bottom:.2mm solid #4fa37a}
+.sign .row{display:flex;justify-content:space-between;align-items:baseline;gap:3mm;padding:2.1mm 0;border-bottom:.2mm solid rgba(255,255,255,.38)}
 .sign .row:last-child{border-bottom:0}
-.sign .k{font-weight:650}.sign .k small{display:block;font-weight:400;font-size:7.6pt;color:#d6efe0}
+.sign .k{font-weight:650}.sign .k small{display:block;font-weight:400;font-size:7.6pt;color:rgba(255,255,255,.86)}
 .sign .v{font-family:'Archivo Variable';font-weight:800;font-size:17pt;line-height:1;white-space:nowrap}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:0 6mm;align-content:start}
 .fact{padding:2.3mm 0;border-bottom:.2mm solid #c9d3c9}
@@ -208,12 +216,12 @@ ${web ? WEB_BAR : ''}
 <section class="page">
 <header>
   <div>
-    <div class="brand">${LOGO}<span>Kit-72</span></div>
+    ${partner ? `<div class="brand partner"><span>${esc(partner.name)}</span></div>` : `<div class="brand">${LOGO}<span>Kit-72</span></div>`}
     <p class="over">Noodhandboek voor</p>
     <h1>${esc(street.charAt(0).toUpperCase() + street.slice(1))}</h1>
     <p class="place">${esc(place)}</p>
   </div>
-  <div class="meta"><span class="proof">BÈTA</span><br><br><strong>${h.adults} ${h.adults === 1 ? 'volwassene' : 'volwassenen'}${h.children ? `, ${h.children} ${h.children === 1 ? 'kind' : 'kinderen'}` : ''}${h.pets ? `, ${h.pets} huisdier${h.pets > 1 ? 'en' : ''}` : ''}</strong><br>Gemaakt op ${today}<br>Controleer de gegevens jaarlijks</div>
+  <div class="meta"><span class="proof">${esc(partner?.badge ?? 'BÈTA')}</span><br><br><strong>${h.adults} ${h.adults === 1 ? 'volwassene' : 'volwassenen'}${h.children ? `, ${h.children} ${h.children === 1 ? 'kind' : 'kinderen'}` : ''}${h.pets ? `, ${h.pets} huisdier${h.pets > 1 ? 'en' : ''}` : ''}</strong><br>Gemaakt op ${today}<br>Controleer de gegevens jaarlijks</div>
 </header>
 
 <section class="top">
@@ -253,8 +261,9 @@ ${web ? WEB_BAR : ''}
 <section class="bottom">
   <div class="box"><h2>Wie bel je</h2><ul>
     <li><span>Levensgevaar</span><b>112</b></li>
+    ${(partner?.contacts ?? []).slice(0, 2).map(([label, value]) => `<li><span>${esc(label)}</span><b>${esc(value)}</b></li>`).join('')}
     <li><span>Stroom of gas uitgevallen</span><b>0800-9009</b></li>
-    <li><span>Politie, geen spoed</span><b>0900-8844</b></li>
+    ${(partner?.contacts ?? []).length > 1 ? '' : '<li><span>Politie, geen spoed</span><b>0900-8844</b></li>'}
   </ul></div>
   <div class="box"><h2>Waar luister je</h2><ul>
     <li><span>Rampenzender (radio)</span><b>${esc(region?.broadcaster ?? 'regionale omroep')}</b></li>
@@ -269,7 +278,7 @@ ${web ? WEB_BAR : ''}
 </section>
 
 <footer>
-  Bètaversie: de gegevens komen uit openbare bronnen en kunnen fouten bevatten; controleer wat voor jou belangrijk is. Bronnen: adres en waterschap PDOK Locatieserver; hoogte Actueel Hoogtebestand Nederland;
+  ${partner ? `Aangeboden door ${esc(partner.name)}, gemaakt met Kit-72. ` : ''}Bètaversie: de gegevens komen uit openbare bronnen en kunnen fouten bevatten; controleer wat voor jou belangrijk is. Bronnen: adres en waterschap PDOK Locatieserver; hoogte Actueel Hoogtebestand Nederland;
   overstromingsrisicogebied Rijkswaterstaat (Richtlijn Overstromingsrisico's); veiligheidsregio CBS; spoedeisende hulp RIVM (Vragenlijst aanbod SEH's 2026); punten in de buurt en kaart OpenStreetMap; routes OSRM.
   De verwachte waterdiepte bij een overstroming ontbreekt nog.
   Dit handboek vervangt geen aanwijzingen van hulpdiensten. kit-72.com

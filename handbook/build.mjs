@@ -5,6 +5,10 @@
  *
  * Writes handbook/out/<slug>.json, .html and .pdf. That folder is not
  * committed, because it contains addresses.
+ *
+ * --partner <file.json> builds the edition an organisation hands out (see
+ * renderHtml in render.mjs for the fields); the output gets the partner's id
+ * in its name.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +20,9 @@ import { renderHtml } from './render.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const query = args.find((a) => !a.startsWith('--'));
+const partnerFile = args.includes('--partner') ? args[args.indexOf('--partner') + 1] : null;
+const partner = partnerFile ? JSON.parse(readFileSync(partnerFile, 'utf8')) : null;
+const query = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--partner');
 if (!query) throw new Error('Geef een adres op, bijvoorbeeld: node handbook/build.mjs "Coolsingel 40, Rotterdam"');
 const flag = (name, dflt) => {
   const i = args.indexOf(`--${name}`);
@@ -35,10 +41,10 @@ const features = data.mapFeatures;
 
 const out = join(here, 'out');
 mkdirSync(out, { recursive: true });
-const slug = address.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = address.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + (partner ? `--${partner.id}` : '');
 writeFileSync(join(out, `${slug}.json`), JSON.stringify({ ...data, mapFeatures: features ? `${features.length} ways` : null }, null, 2));
 const htmlFile = join(out, `${slug}.html`);
-writeFileSync(htmlFile, renderHtml(data));
+writeFileSync(htmlFile, renderHtml(data, { partner }));
 
 const chrome = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 if (chrome) {

@@ -11,6 +11,7 @@ Kit-72 sells nothing itself. It is funded by affiliate links to shops, disclosed
 - [Overstromingsrisico per adres en gemeente](https://www.kit-72.com/nl/overstromingsrisico/): instant check whether an address lies in a designated flood-risk zone (source: Rijkswaterstaat), what zone types A to D mean, and the picture per municipality and province.
 - [Rampenzender per regio](https://www.kit-72.com/nl/rampenzender/): the thirteen regional emergency broadcasters with FM frequencies per transmitter and DAB+ block (source: Denk Vooruit, Rijksoverheid), with a lookup by municipality and one page per broadcaster.
 - [Noodplan per gemeente](https://www.kit-72.com/nl/noodplan/): one page for each of the 342 municipalities: emergency broadcaster, nearest emergency departments (source: RIVM), safety region, water board, share of sample points in a flood-risk zone and range of ground levels. The municipality figures come from a sample of sixteen points near homes and say so.
+- [Noodhandboek per adres voor organisaties](https://www.kit-72.com/nl/voor-organisaties/): the same address handbook as a service for housing corporations, municipalities, water boards and insurers, carrying the organisation's own name and contact lines. New and in a pilot stage; the page says what is and is not built yet.
 
 ## Netherlands: sourced explainers (Dutch)
 
