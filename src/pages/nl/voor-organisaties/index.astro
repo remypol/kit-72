@@ -1,0 +1,445 @@
+---
+/**
+ * Page for organisations that want the address handbook for their own
+ * tenants or residents. The two sheets in the hero are real output of
+ * handbook/build.mjs --partner, for a public building and a made-up
+ * organisation. The enquiry form posts to api/organisation-enquiry.js.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import OrganisationForm from '../../../components/growth/OrganisationForm.astro';
+
+const updated = '2026-11-30';
+
+const audiences = [
+  {
+    who: 'Woningcorporaties',
+    what: 'Voor elke huurwoning een eigen handboek, met het nummer van jullie storingsdienst en de wijkbeheerder erop. Te geven bij de sleuteloverdracht of mee te sturen met het bewonersblad.',
+  },
+  {
+    who: "Gemeenten en veiligheidsregio's",
+    what: 'Een vervolg op de landelijke campagne dat per adres klopt: de eigen rampenzender, de dichtstbijzijnde spoedeisende hulp en het noodsteunpunt in de wijk.',
+  },
+  {
+    who: 'Waterschappen',
+    what: 'Per adres de hoogte ten opzichte van NAP en of het in overstromingsrisicogebied ligt, met wat een bewoner bij hoogwater doet.',
+  },
+  {
+    who: 'Verzekeraars',
+    what: 'Iets tastbaars voor polishouders dat schade helpt voorkomen: wat je doet bij stroomuitval, een waterstoring of hoogwater, voor hun eigen adres.',
+  },
+];
+
+const perAddress = [
+  'De hoogte van het perceel ten opzichte van NAP',
+  'Of het adres in overstromingsrisicogebied ligt, en welk type',
+  'De twee spoedeisende hulpen die je met de auto het snelst bereikt',
+  'Een kaart met supermarkt, apotheek, huisarts, AED en drinkwaterpunt',
+  "De veiligheidsregio, het waterschap en de rampenzender van de regio",
+  'Wat het huishouden voor 72 uur in huis moet hebben',
+  'Wat je in het eerste uur doet bij stroomuitval, een waterstoring of hoogwater',
+  'Een noodplan om met pen in te vullen',
+];
+
+const yours = [
+  'Jullie naam bovenaan, in jullie kleur',
+  'Twee eigen regels bij "Wie bel je", bijvoorbeeld de storingsdienst en de wijkbeheerder, of het noodsteunpunt',
+  '"Aangeboden door" met jullie naam onder de eerste pagina',
+  'Een logo, een voorwoord of een eigen pagina maken we op verzoek',
+];
+
+const faq = [
+  {
+    question: 'Kunnen we eerst een voorbeeld zien?',
+    answer: 'Ja. Stuur ons één adres uit jullie werkgebied, bijvoorbeeld jullie eigen kantoor. We maken het handboek voor dat adres met jullie naam erop en sturen het als pdf. Dat kost niets.',
+  },
+  {
+    question: 'Hebben jullie namen of contactgegevens van bewoners nodig?',
+    answer: 'Nee. We hebben alleen postcode en huisnummer nodig, en per adres hoeveel volwassenen en kinderen er wonen als jullie dat weten. Weten jullie dat niet, dan rekenen we met een huishouden van twee volwassenen. Ook een adres zonder naam behandelen we als persoonsgegeven: we gebruiken de lijst alleen om de handboeken te maken.',
+  },
+  {
+    question: 'Waar komen de gegevens vandaan?',
+    answer: 'Uit openbare bronnen: het adressenbestand van de overheid (PDOK), het Actueel Hoogtebestand Nederland, de overstromingsrisicogebieden van Rijkswaterstaat, de indeling in veiligheidsregio\'s van het CBS, de opgave van ziekenhuizen aan het RIVM en OpenStreetMap voor de punten in de buurt. De bronnen staan onder de eerste pagina.',
+  },
+  {
+    question: 'Hoe actueel is een handboek?',
+    answer: 'De gegevens worden opgehaald op de dag dat het handboek wordt gemaakt. Die datum staat rechtsboven op de eerste pagina, met het advies om de gegevens elk jaar te controleren.',
+  },
+  {
+    question: 'Is dit officieel advies van de overheid?',
+    answer: 'Nee. Kit-72 is geen overheidssite. De hoeveelheden volgen de campagne Denk Vooruit van de Rijksoverheid, en de aanwijzingen van hulpdiensten gaan altijd voor; dat staat ook in het handboek. Pagina 3 bevat praktische trucs die geen officieel advies zijn. Die pagina kan eruit of plaatsmaken voor een pagina van jullie zelf.',
+  },
+  {
+    question: 'Voldoet het aan de eisen voor digitale toegankelijkheid?',
+    answer: 'Het handboek is gemaakt om te printen. Er is ook een webversie, maar die hebben we nog niet laten toetsen aan de norm die voor overheidswebsites geldt. Willen jullie het online aanbieden, dan lopen we dat eerst samen na.',
+  },
+  {
+    question: 'Werkt het voor adressen buiten Nederland?',
+    answer: 'Nee. De bronnen zijn Nederlands, dus het werkt alleen voor Nederlandse adressen met een postcode en huisnummer.',
+  },
+  {
+    question: 'Wat kost het?',
+    answer: 'Dat hangt af van het aantal adressen en van wat jullie willen: alleen pdf\'s of ook drukwerk. Je krijgt vooraf een vaste prijs. Voor de eerste organisaties spreken we een proef af met een beperkt aantal adressen.',
+  },
+];
+---
+
+<BaseLayout
+  title="Noodhandboek per adres voor corporaties en gemeenten"
+  description="Voor woningcorporaties, gemeenten, waterschappen en verzekeraars: een noodhandboek van vier pagina's voor elk adres in jullie werkgebied, met jullie naam erop."
+  locale="nl"
+  hideSignup
+  faqData={faq}
+  ogImage="/images/handboek/organisatie-corporatie-1.webp"
+  dateModified={updated}
+  breadcrumbs={[
+    { name: 'Home', url: '/nl/' },
+    { name: 'Voor organisaties', url: '/nl/voor-organisaties/' },
+  ]}
+>
+  <section class="org-hero">
+    <div class="org-hero__inner">
+      <div class="org-hero__text">
+        <p class="org-hero__for">Voor woningcorporaties, gemeenten, waterschappen en verzekeraars</p>
+        <h1>Een noodhandboek voor elk adres in jullie werkgebied</h1>
+        <p class="org-hero__lead">
+          Een folder is voor heel Nederland dezelfde. Wij maken voor elk adres van jullie huurders of inwoners vier pagina's die alleen daar kloppen, met jullie naam en jullie nummers erop.
+        </p>
+        <ul class="org-hero__list">
+          <li>Vier pagina's A4 per adres, als pdf of klaar voor de drukker</li>
+          <li>Gemaakt uit openbare bronnen van de overheid</li>
+          <li>We hebben alleen adressen nodig, geen namen</li>
+        </ul>
+        <div class="org-hero__actions">
+          <a class="btn btn-primary btn-lg" href="#aanvraag">Vraag een voorbeeld aan</a>
+          <a class="org-hero__more" href="/nl/noodhandboek/">Bekijk het gratis handboek voor bewoners</a>
+        </div>
+      </div>
+      <figure class="org-sheets">
+        <div class="org-sheets__stack">
+          <a class="org-sheet org-sheet--back" href="/images/handboek/organisatie-gemeente-1.webp">
+            <img src="/images/handboek/organisatie-gemeente-1.webp" alt="Eerste pagina van een noodhandboek met bovenaan de naam Gemeente Voorbeeld, gemaakt voor Coolsingel 40 in Rotterdam" width="1000" height="1416" decoding="async" />
+          </a>
+          <a class="org-sheet org-sheet--front" href="/images/handboek/organisatie-corporatie-1.webp">
+            <img src="/images/handboek/organisatie-corporatie-1.webp" alt="Eerste pagina van een noodhandboek met bovenaan de naam Woonstichting Voorbeeld, gemaakt voor Stadhuisplein 1 in Almere, met onder Wie bel je de regels Reparatie en storingen en Wijkbeheerder" width="1000" height="1416" fetchpriority="high" decoding="async" />
+          </a>
+        </div>
+        <figcaption>Echte uitvoer voor twee openbare gebouwen. De organisaties zijn verzonnen; klik voor de hele pagina.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="org-block">
+    <div class="org-wrap">
+      <h2>Voor wie het is</h2>
+      <dl class="org-who">
+        {audiences.map((a) => (
+          <div class="org-who__row">
+            <dt>{a.who}</dt>
+            <dd>{a.what}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="org-block org-block--tint">
+    <div class="org-wrap org-two">
+      <div>
+        <h2>Wat er per adres in staat</h2>
+        <ul class="org-ticks">
+          {perAddress.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Wat jullie eraan toevoegen</h2>
+        <ul class="org-ticks">
+          {yours.map((p) => <li>{p}</li>)}
+        </ul>
+        <p class="org-note">
+          De inhoud volgt het advies van de overheid. Hoe we feiten controleren staat in ons <a href="/nl/redactioneel-beleid/">redactioneel beleid</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="org-block">
+    <div class="org-wrap org-wrap--narrow">
+      <h2>Zo werkt het</h2>
+      <ol class="org-steps">
+        <li><strong>Jullie sturen één adres.</strong> Wij maken daarvoor een voorbeeld met jullie naam en nummers, zodat je ziet wat een bewoner krijgt.</li>
+        <li><strong>We spreken een proef af.</strong> Een wijk, een complex of een dorp, met een vaste prijs vooraf.</li>
+        <li><strong>Jullie leveren de adressen aan.</strong> Postcode en huisnummer zijn genoeg. Wij maken per adres het handboek en sturen eerst tien stuks ter controle.</li>
+        <li><strong>Jullie verspreiden het zelf.</strong> Als pdf per adres voor het huurdersportaal of de mail, of als één bestand voor de drukker.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="org-block org-block--tint">
+    <div class="org-wrap org-wrap--narrow">
+      <h2>Waar we nu staan</h2>
+      <p>
+        Het handboek voor losse adressen werkt en staat <a href="/nl/noodhandboek/">gratis op deze site</a>. De uitgave voor organisaties is nieuw. We zoeken een paar organisaties die er als eerste mee willen werken, met een beperkt aantal adressen en korte lijnen. Wat in de proef niet klopt of ontbreekt, passen we aan voordat er iets naar bewoners gaat.
+      </p>
+    </div>
+  </section>
+
+  <section class="org-block">
+    <div class="org-wrap org-wrap--narrow">
+      <h2>Veelgestelde vragen</h2>
+      <dl class="org-faq">
+        {faq.map((f) => (
+          <>
+            <dt>{f.question}</dt>
+            <dd>{f.answer}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="org-block org-block--form">
+    <div class="org-wrap org-wrap--narrow">
+      <OrganisationForm />
+      <p class="org-identity">
+        Kit-72 is een uitgave van CCC Impact B.V. in Apeldoorn. De bedrijfsgegevens staan in het <a href="/nl/colofon/">colofon</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .org-hero {
+    background: var(--color-bg-primary);
+    border-bottom: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+  .org-hero__inner {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: var(--space-10) var(--space-4) var(--space-12);
+    display: grid;
+    gap: var(--space-10);
+  }
+  @media (min-width: 920px) {
+    .org-hero__inner {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-12);
+      align-items: center;
+      padding-block: var(--space-16);
+    }
+  }
+  .org-hero__for {
+    font-weight: 650;
+    color: var(--color-text-accent);
+    margin-bottom: var(--space-3);
+  }
+  .org-hero h1 {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    line-height: 1.06;
+    margin-bottom: var(--space-4);
+  }
+  .org-hero__lead {
+    font-size: 1.15rem;
+    color: var(--color-text-secondary);
+    max-width: 52ch;
+  }
+  .org-hero__list {
+    list-style: none;
+    padding: 0;
+    margin-block: var(--space-6);
+    display: grid;
+    gap: var(--space-2);
+  }
+  .org-hero__list li,
+  .org-ticks li {
+    padding-left: 1.6rem;
+    position: relative;
+  }
+  .org-hero__list li {
+    font-weight: 600;
+  }
+  .org-hero__list li::before,
+  .org-ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 2px;
+    background: var(--color-signal);
+    border: 1.5px solid var(--color-text-primary);
+  }
+  .org-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+  }
+  .org-hero__more {
+    font-weight: 650;
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* two real sheets, one behind the other */
+  .org-sheets {
+    margin: 0;
+  }
+  .org-sheets__stack {
+    position: relative;
+    width: min(90%, 26rem);
+    margin-inline: auto;
+    padding: 0 0 6% 14%;
+  }
+  .org-sheet {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    box-shadow: 0 18px 34px -18px rgba(16, 35, 27, 0.45);
+    overflow: hidden;
+  }
+  .org-sheet img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .org-sheet--back {
+    position: absolute;
+    left: 0;
+    top: 6%;
+    width: 78%;
+    transform: rotate(-4deg);
+    transform-origin: bottom left;
+  }
+  .org-sheet--front {
+    position: relative;
+    transform: rotate(1.5deg);
+  }
+  .org-sheet:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  .org-sheets figcaption {
+    margin-top: var(--space-6);
+    font-size: 0.9rem;
+    color: var(--color-text-tertiary);
+    text-align: center;
+  }
+
+  .org-block {
+    padding-block: var(--space-12);
+  }
+  .org-block--tint {
+    background: var(--color-bg-primary);
+  }
+  .org-block--form {
+    padding-top: 0;
+  }
+  .org-wrap {
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--space-4);
+  }
+  .org-wrap--narrow {
+    max-width: 46rem;
+  }
+  .org-block h2 {
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    margin-bottom: var(--space-6);
+  }
+  .org-block p {
+    font-size: 1.08rem;
+    color: var(--color-text-secondary);
+  }
+  .org-block p a {
+    color: var(--color-accent);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .org-who {
+    border-top: 2px solid var(--color-text-primary);
+  }
+  .org-who__row {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+  @media (min-width: 760px) {
+    .org-who__row {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      gap: var(--space-8);
+      padding-block: var(--space-6);
+    }
+  }
+  .org-who dt {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.2rem;
+  }
+  .org-who dd {
+    margin: 0;
+    font-size: 1.08rem;
+    color: var(--color-text-secondary);
+    max-width: 62ch;
+  }
+
+  .org-two {
+    display: grid;
+    gap: var(--space-10);
+  }
+  @media (min-width: 860px) {
+    .org-two {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-12);
+    }
+  }
+  .org-ticks {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+    font-size: 1.05rem;
+  }
+  .org-note {
+    margin-top: var(--space-6);
+  }
+
+  .org-steps {
+    list-style: decimal;
+    padding-left: 1.4rem;
+    display: grid;
+    gap: var(--space-4);
+    font-size: 1.08rem;
+    color: var(--color-text-secondary);
+  }
+  .org-steps strong {
+    color: var(--color-text-primary);
+  }
+  .org-steps li::marker {
+    font-weight: 800;
+    color: var(--color-accent);
+  }
+
+  .org-faq dt {
+    font-weight: 750;
+    font-size: 1.1rem;
+    margin-top: var(--space-6);
+  }
+  .org-faq dt:first-child {
+    margin-top: 0;
+  }
+  .org-faq dd {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-secondary);
+  }
+  .org-identity {
+    margin-top: var(--space-4);
+    font-size: 0.95rem !important;
+  }
+</style>

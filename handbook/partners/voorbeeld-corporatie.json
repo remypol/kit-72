@@ -1,0 +1,10 @@
+{
+  "id": "voorbeeld-corporatie",
+  "name": "Woonstichting Voorbeeld",
+  "accent": "#1d4f91",
+  "badge": "VOORBEELD",
+  "contacts": [
+    ["Reparatie en storingen", "‹jullie nummer›"],
+    ["Wijkbeheerder", "‹naam en nummer›"]
+  ]
+}

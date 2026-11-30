@@ -1,0 +1,233 @@
+---
+/**
+ * Enquiry form for organisations (housing corporations, municipalities, water
+ * boards, insurers). Posts to /api/organisation-enquiry, which emails the
+ * message to Kit-72. Nothing is stored and nobody is added to a mailing list.
+ */
+interface Props {
+  title?: string;
+  body?: string;
+}
+const {
+  title = 'Vraag een voorbeeld aan voor jullie adressen',
+  body = 'Stuur ons een bericht. Je krijgt een antwoord van een mens, met een voorbeeld voor een adres uit jullie werkgebied.',
+} = Astro.props;
+---
+
+<section class="of" id="aanvraag" data-organisation-form aria-labelledby="of-title">
+  <h2 id="of-title" class="of__title">{title}</h2>
+  <p class="of__body">{body}</p>
+  <form class="of__form" novalidate>
+    <div class="of__row">
+      <label class="of__field">
+        <span>Organisatie</span>
+        <input name="organisation" type="text" autocomplete="organization" maxlength="160" required />
+      </label>
+      <label class="of__field">
+        <span>Soort organisatie</span>
+        <select name="type">
+          <option value="woningcorporatie">Woningcorporatie</option>
+          <option value="gemeente">Gemeente</option>
+          <option value="veiligheidsregio">Veiligheidsregio</option>
+          <option value="waterschap">Waterschap</option>
+          <option value="verzekeraar">Verzekeraar</option>
+          <option value="anders">Anders</option>
+        </select>
+      </label>
+    </div>
+    <div class="of__row">
+      <label class="of__field">
+        <span>Je naam</span>
+        <input name="name" type="text" autocomplete="name" maxlength="120" required />
+      </label>
+      <label class="of__field">
+        <span>E-mailadres</span>
+        <input name="email" type="email" autocomplete="email" maxlength="254" placeholder="naam@organisatie.nl" required />
+      </label>
+    </div>
+    <label class="of__field">
+      <span>Om hoeveel adressen gaat het ongeveer? <em>(mag je overslaan)</em></span>
+      <input name="addresses" type="text" inputmode="numeric" maxlength="40" placeholder="bijvoorbeeld 8.000" />
+    </label>
+    <label class="of__field">
+      <span>Wat wil je weten? <em>(mag je overslaan)</em></span>
+      <textarea name="message" rows="4" maxlength="3000"></textarea>
+    </label>
+    <label class="of__trap" aria-hidden="true">
+      <span>Website</span>
+      <input name="website" type="text" tabindex="-1" autocomplete="off" />
+    </label>
+    <button class="btn btn-lg of__button" type="submit" data-label="Verstuur" data-busy="Versturen…">Verstuur</button>
+  </form>
+  <p class="of__status" role="status" aria-live="polite"></p>
+  <p class="of__privacy">We gebruiken je gegevens alleen om te antwoorden. Je komt niet op een mailinglijst.</p>
+</section>
+
+<style>
+  .of {
+    background: var(--color-deep);
+    color: #fff;
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    scroll-margin-top: calc(var(--header-height) + 16px);
+  }
+  @media (min-width: 640px) {
+    .of {
+      padding: var(--space-8);
+    }
+  }
+  .of__title {
+    color: #fff;
+    font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  }
+  .of__body {
+    color: #cfe3d7;
+    margin-top: var(--space-2);
+    max-width: 56ch;
+  }
+  .of__form {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+  .of__row {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 640px) {
+    .of__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .of__field {
+    display: grid;
+    gap: var(--space-1);
+    font-weight: 650;
+    font-size: 0.95rem;
+  }
+  .of__field em {
+    font-style: normal;
+    font-weight: 400;
+    color: #b9d2c4;
+  }
+  .of__field input,
+  .of__field select,
+  .of__field textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-3);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-text-primary);
+    background: #fff;
+    border: 2px solid #fff;
+    border-radius: var(--radius-md);
+  }
+  .of__field textarea {
+    resize: vertical;
+  }
+  .of__field :is(input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+  .of__field [aria-invalid='true'] {
+    border-color: #ffb4a8;
+  }
+  .of__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .of__button {
+    justify-self: start;
+    min-height: 48px;
+    background: var(--color-signal);
+    color: var(--color-signal-ink);
+    border-color: var(--color-signal);
+  }
+  .of__button:hover {
+    background: var(--color-signal-hover);
+    color: var(--color-signal-ink);
+  }
+  .of__button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+  }
+  .of__status {
+    min-height: 1.5em;
+    margin-top: var(--space-3);
+    font-weight: 650;
+  }
+  .of__status[data-kind='error'] {
+    color: #ffc9bf;
+  }
+  .of__status[data-kind='ok'] {
+    color: var(--color-signal);
+  }
+  .of__privacy {
+    margin-top: var(--space-2);
+    font-size: 0.85rem;
+    color: #b9d2c4;
+  }
+</style>
+
+<script>
+  const ERRORS: Record<string, string> = {
+    missing_fields: 'Vul de naam van je organisatie en je eigen naam in.',
+    invalid_email: 'Dit e-mailadres klopt niet. Controleer het en probeer het opnieuw.',
+    send_failed: 'Het versturen lukt nu niet. Probeer het over een minuut opnieuw.',
+    not_configured: 'Het formulier werkt nu niet. Mail ons via het adres in het colofon.',
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-organisation-form]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const button = form.querySelector<HTMLButtonElement>('button')!;
+    const status = root.querySelector<HTMLElement>('.of__status')!;
+    const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+    const say = (kind: 'ok' | 'error', text: string) => {
+      status.dataset.kind = kind;
+      status.textContent = text;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+      const data = {
+        organisation: field('organisation').value.trim(),
+        type: field('type').value,
+        name: field('name').value.trim(),
+        email: field('email').value.trim(),
+        addresses: field('addresses').value.trim(),
+        message: field('message').value.trim(),
+        website: field('website').value,
+      };
+      const bad = !data.organisation ? field('organisation') : !data.name ? field('name') : !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(data.email) ? field('email') : null;
+      if (bad) {
+        bad.setAttribute('aria-invalid', 'true');
+        bad.focus();
+        say('error', bad === field('email') ? ERRORS.invalid_email : ERRORS.missing_fields);
+        return;
+      }
+      button.disabled = true;
+      button.textContent = button.dataset.busy || '';
+      status.textContent = '';
+      try {
+        const res = await fetch('/api/organisation-enquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || String(res.status));
+        form.reset();
+        say('ok', 'Verstuurd. Je hoort binnen twee werkdagen van ons.');
+        window.gtag?.('event', 'organisation_enquiry', { type: data.type, locale: 'nl' });
+      } catch (err) {
+        const code = err instanceof Error ? err.message : '';
+        say('error', ERRORS[code] || 'Er ging iets mis. Probeer het over een minuut opnieuw.');
+      } finally {
+        button.disabled = false;
+        button.textContent = button.dataset.label || '';
+      }
+    });
+  });
+</script>
