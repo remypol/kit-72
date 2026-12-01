@@ -286,3 +286,9 @@ What matters:
 
 - MX record added at Squarespace Domains: root, priority 10, `receive-euw1.forge.rmta.net`. Checked with `dig` at 8.8.8.8, 1.1.1.1 and the domain's own name server: the MX record is there, and the root SPF (`v=spf1 -all`) and DMARC (`p=reject`) are unchanged. Squarespace lists ten records: the nine from before plus this one.
 - Resend: verification restarted for kit-72.com only; the domain now says it is ready to send and receive. Inbox `hallo@kit-72.com` created. Nothing else in the shared account was touched: no other domain, key or suppression entry.
+
+## 33. Enquiries arrive (2026-12-01)
+
+- The owner approved both steps. `ENQUIRY_TO` in production now points to `hallo@kit-72.com`; PR 15 merged (merge commit `521567f`), which redeployed production with the new value.
+- One test enquiry through the live endpoint (`https://www.kit-72.com/api/organisation-enquiry`; the bare domain answers 308) with Resend's test address as the enquirer: HTTP 200, and Resend shows the message to `hallo@kit-72.com` as "Delivered".
+- Found: an existing webhook of another project on the shared Resend account (`email.received`) forwards every received message, kit-72.com included, to two cc-community mailboxes, with that project's support sender and "[support]" before the subject. Its reply-to is the original sender, here `hallo@kit-72.com`, not the enquirer. Nothing about that webhook was changed.
