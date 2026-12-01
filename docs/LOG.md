@@ -281,3 +281,8 @@ What matters:
 - Open: the owner chooses between another inbox and removing the suppression followed by a new test. Until then the form says "Verstuurd" while the message does not arrive. Resend accepts a suppressed recipient without an error, so the endpoint cannot see this.
 - Later the same day the owner chose an address on kit-72.com for enquiries, and stressed that nothing in Resend may harm AngelGuard or tapwater. The suppression entry was left alone. Receiving was switched on in Resend for kit-72.com only; the domain shows "partially verified" until the MX record exists (root, priority 10, `receive-euw1.forge.rmta.net`). Sending was checked afterwards: a handbook link requested on the live site for Resend's test address `delivered@resend.dev` was delivered.
 - Not done: the MX record at Squarespace Domains (the Chrome extension timed out twice and the app's own browser shows the Squarespace login), the inbox in Resend, and switching `ENQUIRY_TO`. Until then enquiries still do not arrive.
+
+## 32. Inbox on kit-72.com for enquiries (2026-12-01)
+
+- MX record added at Squarespace Domains: root, priority 10, `receive-euw1.forge.rmta.net`. Checked with `dig` at 8.8.8.8, 1.1.1.1 and the domain's own name server: the MX record is there, and the root SPF (`v=spf1 -all`) and DMARC (`p=reject`) are unchanged. Squarespace lists ten records: the nine from before plus this one.
+- Resend: verification restarted for kit-72.com only; the domain now says it is ready to send and receive. Inbox `hallo@kit-72.com` created. Nothing else in the shared account was touched: no other domain, key or suppression entry.
