@@ -342,3 +342,15 @@ What matters:
   - The EcoFlow link was followed to the shop and ends on the overview page with `utm_id=2996923_kit72`. That made one test click in Awin.
   - Build and `seo_audit.py` show no new problems.
 - Still to do: EcoFlow and ALLPOWERS run separate programmes for Germany and Spain, where most of Kit-72's search traffic comes from (Search Console, 28 days to 1 December: 131 clicks, Spain 77 and Germany 40 over three months). Applying to those needs the Awin dashboard. Univé has no page on Kit-72 to link from yet.
+
+## 37. Shop links in the scenario checklists; partner IDs read one by one (2026-12-03)
+
+- PR 17 (sections 35 and 36) was merged on 2026-12-03 as `d23d9d9`, after the preview checks below.
+- Preview check of PR 17: colofon, affiliate disclaimer and the Spanish privacy page are correct. It found two problems that were already there before PR 17:
+  - The scenario checklist (`src/components/hub/InteractiveChecklist.tsx`) never showed the `affiliateUrl` of its items. 11 scenario pages (6 Dutch, 5 German) pass shop links to it: 60 to bol.com, 1 to EcoFlow, 48 to amazon.de. None was visible, so the scenario pages earned nothing. That includes the EcoFlow link from section 36.
+  - `src/lib/affiliate.ts` read `import.meta.env` as a whole object. Vite then put every `PUBLIC_` variable into the client bundle, including Vercel's git metadata (commit message, author, deployment id). No secrets, and the repo is public, but it has no business in the page.
+- Fixes:
+  - The checklist shows a small "Bekijk" / "Ansehen" / "Ver en tienda" link next to every item that has a shop link. It goes through `decorateUrl`, so Amazon, bol.com and Awin tags apply. Clicks are reported with placement `scenario-checklist`.
+  - `affiliate.ts` reads the six partner variables by their full names. Outside Vite (scripts, tests) it falls back to an empty set.
+- The Spanish scenario pages pass no shop links; that is unchanged.
+- Checks: `decorateUrl` test unchanged, build and `seo_audit.py` without new problems.
