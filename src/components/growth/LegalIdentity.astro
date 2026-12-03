@@ -18,13 +18,12 @@ const copy = {
     title: 'Colofon',
     description: 'Wie er achter Kit-72 zit: bedrijfsgegevens, contact en hoe de site wordt gefinancierd.',
     crumb: 'Colofon',
-    lead: 'Kit-72 is een uitgave van CCC Impact B.V. Hier staat wie verantwoordelijk is voor de site en hoe je ons bereikt.',
+    lead: 'Kit-72 is een uitgave van SFM Studios B.V. Hier staat wie verantwoordelijk is voor de site en hoe je ons bereikt.',
     provider: 'Uitgever',
     country: 'Nederland',
     represented: 'Vertegenwoordigd door',
     contact: 'Contact',
     email: 'E-mail',
-    emailNote: 'Dit adres delen we met een andere dienst van hetzelfde bedrijf. Zet "Kit-72" in het onderwerp.',
     register: 'Inschrijving',
     kvk: 'KvK-nummer',
     vat: 'Btw-nummer',
@@ -45,7 +44,6 @@ const copy = {
     represented: 'Vertreten durch',
     contact: 'Kontakt',
     email: 'E-Mail',
-    emailNote: 'Diese Adresse teilen wir mit einem anderen Angebot desselben Unternehmens. Bitte "Kit-72" in den Betreff schreiben.',
     register: 'Registereintrag und Steuernummer',
     kvk: 'Handelsregister der niederländischen Handelskammer (Kamer van Koophandel), KvK-Nummer',
     vat: 'Umsatzsteuer-Identifikationsnummer',
@@ -53,20 +51,19 @@ const copy = {
     fundingText: 'Kit-72 verkauft nichts selbst. Einige Links zu Händlern sind Affiliate-Links: Kaufst du dort etwas, erhalten wir manchmal eine Provision. Am Preis ändert sich für dich nichts.',
     fundingLink: 'So funktioniert das',
     content: 'Verantwortlich für den Inhalt',
-    contentText: 'CCC Impact B.V., Anschrift wie oben. Mengen und Empfehlungen stützen sich auf amtliche Quellen wie das BBK. Die Inhalte dienen der allgemeinen Information und ersetzen keine Anweisungen der Behörden. Folge im Ernstfall den Anweisungen der Einsatzkräfte und wähle bei Lebensgefahr den Notruf 112. Für Inhalte verlinkter externer Seiten sind deren Betreiber verantwortlich. Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
+    contentText: 'SFM Studios B.V., Anschrift wie oben. Mengen und Empfehlungen stützen sich auf amtliche Quellen wie das BBK. Die Inhalte dienen der allgemeinen Information und ersetzen keine Anweisungen der Behörden. Folge im Ernstfall den Anweisungen der Einsatzkräfte und wähle bei Lebensgefahr den Notruf 112. Für Inhalte verlinkter externer Seiten sind deren Betreiber verantwortlich. Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
     editorialLink: 'Redaktionelle Richtlinien',
   },
   es: {
     title: 'Aviso legal',
     description: 'Quién está detrás de Kit-72: datos de la empresa, contacto y cómo se financia el sitio.',
     crumb: 'Aviso legal',
-    lead: 'Kit-72 es un sitio de CCC Impact B.V. Aquí figura quién es responsable del sitio y cómo contactar.',
+    lead: 'Kit-72 es un sitio de SFM Studios B.V. Aquí figura quién es responsable del sitio y cómo contactar.',
     provider: 'Titular del sitio',
     country: 'Países Bajos',
     represented: 'Representada por',
     contact: 'Contacto',
     email: 'Correo electrónico',
-    emailNote: 'Compartimos esta dirección con otro servicio de la misma empresa. Indica "Kit-72" en el asunto.',
     register: 'Registro y número fiscal',
     kvk: 'Registro mercantil de los Países Bajos (Kamer van Koophandel), número',
     vat: 'NIF-IVA',
@@ -80,7 +77,7 @@ const copy = {
 }[locale];
 ---
 
-<BaseLayout title={copy.title} description={copy.description} locale={locale} hideSignup dateModified="2026-11-17">
+<BaseLayout title={copy.title} description={copy.description} locale={locale} hideSignup dateModified="2026-12-03">
   <section class="py-16">
     <div class="max-w-3xl mx-auto px-4 sm:px-6">
       <Breadcrumb items={[{ label: copy.crumb }]} class="mb-4" locale={locale} />
@@ -98,13 +95,12 @@ const copy = {
         <p>{copy.represented}: {company.representedBy}</p>
 
         <h2>{copy.contact}</h2>
-        <p>{copy.email}: <a href={`mailto:${company.email}?subject=Kit-72`}>{company.email}</a></p>
-        <p>{copy.emailNote}</p>
+        <p>{copy.email}: <a href={`mailto:${company.email}`}>{company.email}</a></p>
 
         <h2>{copy.register}</h2>
         <p>
-          {copy.kvk}: {company.kvk}<br />
-          {copy.vat}: {company.vat}
+          {copy.kvk}: {company.kvk}
+          {company.vat && <><br />{copy.vat}: {company.vat}</>}
         </p>
 
         <h2>{copy.funding}</h2>

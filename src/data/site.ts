@@ -7,20 +7,21 @@ import type { Locale } from './hreflang-map';
 export type { Locale };
 
 /**
- * The legal entity behind Kit-72 (same company as invoicenavigator.eu).
+ * The legal entity behind Kit-72: SFM Studios B.V. (KvK 98955888, checked on kvk.nl 3 Dec 2026).
+ * vat stays null until the owner gives the number; pages then leave the line out.
  * Used on the colofon / Impressum / aviso legal pages, the privacy pages and
  * in the Organization schema.
  */
 export const company = {
-  name: 'CCC Impact B.V.',
+  name: 'SFM Studios B.V.',
   street: 'Zwolseweg 210',
   postalCode: '7315 GP',
   city: 'Apeldoorn',
   representedBy: 'Hugo Pol',
-  kvk: '90941284',
-  vat: 'NL865503515B01',
-  email: 'hello@invoicenavigator.eu',
-} as const;
+  kvk: '98955888',
+  vat: null as string | null,
+  email: 'hallo@kit-72.com',
+};
 
 /** Litres of water per person per day in the official advice of each country. */
 export const WATER_PER_DAY: Record<Locale, number> = { nl: 3, es: 3, de: 2 };

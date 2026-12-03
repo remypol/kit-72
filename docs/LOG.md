@@ -314,3 +314,13 @@ What matters:
   - 14 test builds: ten office addresses in the partner edition, one of them with a 58-character organisation name, and four town halls without a partner. All have 4 pages.
   - Spare room on page 1 was measured by adding a block of growing height until a fifth sheet appeared: usually 5 mm or more. The lowest was 1 mm, for a partner label that still wraps on purpose ("Waterschap, dag en nacht"). The comment in `render.mjs` now says to keep partner labels to about 20 characters.
   - The sample images on the site were not regenerated; the difference is too small to see there.
+
+## 35. Publisher is now SFM Studios B.V. (2026-12-03)
+
+- PR 16 (section 34) was merged on 2026-12-01 as `028694d`.
+- The owner decided that Kit-72 is published by SFM Studios B.V., a company of the same owners, instead of CCC Impact B.V.
+- Details as registered at the KvK, checked on kvk.nl on 3 December: SFM Studios B.V., KvK 98955888, Zwolseweg 210, 7315 GP Apeldoorn. That is the address the colofon already showed. The deed names the two holding companies as directors; the colofon keeps Hugo Pol as representative.
+- Changed in `src/data/site.ts`, so the colofon, Impressum, aviso legal and the Organization schema follow. Also changed by hand: the three privacy pages, the page for organisations and the editorial policy.
+- The contact address on these pages is now `hallo@kit-72.com` (section 33). The note that the address is shared with another service is gone.
+- SFM Studios' VAT number is not known yet. `company.vat` is `null`; the VAT line and `vatID` in the schema are left out until the owner gives the number. It must be added before or soon after this goes live, because the German Impressum has to show it.
+- Checks: build and `seo_audit.py` without new problems; no page in the build still mentions CCC Impact, its KvK or VAT number, or invoicenavigator.
