@@ -42,7 +42,27 @@ export interface DecoratedLink {
   tagged: boolean;
 }
 
-const env = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+/**
+ * Read each partner ID by its full name. Vite replaces every
+ * `import.meta.env.PUBLIC_X` with its value; reading the env object as a whole
+ * would ship all PUBLIC_ variables (including Vercel's git metadata) in the
+ * client bundle. Outside Vite (scripts, tests) import.meta.env is undefined.
+ */
+function readEnv(): Record<string, string | undefined> {
+  try {
+    return {
+      PUBLIC_AMAZON_TAG: import.meta.env.PUBLIC_AMAZON_TAG,
+      PUBLIC_AMAZON_TAG_ES: import.meta.env.PUBLIC_AMAZON_TAG_ES,
+      PUBLIC_AMAZON_TAG_DE: import.meta.env.PUBLIC_AMAZON_TAG_DE,
+      PUBLIC_AMAZON_TAG_NL: import.meta.env.PUBLIC_AMAZON_TAG_NL,
+      PUBLIC_BOL_PARTNER_ID: import.meta.env.PUBLIC_BOL_PARTNER_ID,
+      PUBLIC_AWIN_PUBLISHER_ID: import.meta.env.PUBLIC_AWIN_PUBLISHER_ID,
+    };
+  } catch {
+    return {};
+  }
+}
+const env = readEnv();
 
 export function configFromEnv(e: Record<string, string | undefined> = env): AffiliateConfig {
   const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined);

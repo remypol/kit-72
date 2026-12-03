@@ -9,9 +9,11 @@
  * - Progress indicator per category
  * - Visual priority indicators
  * - Collapsible categories
+ * - A shop link per item when the page gives one (affiliate, tagged via lib/affiliate)
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { decorateUrl } from '../../lib/affiliate';
 import { Icon } from '../ui/Icon';
 import { withErrorBoundary } from '../ui/withErrorBoundary';
 
@@ -21,6 +23,8 @@ interface ChecklistItem {
   quantity?: string;
   priority: 'critical' | 'recommended' | 'optional';
   notes?: string;
+  /** Shop link; shown as a small "view" link and tagged by lib/affiliate */
+  affiliateUrl?: string;
 }
 
 interface ChecklistCategory {
@@ -65,6 +69,7 @@ const priorityConfig = {
   },
 };
 const OF = { es: 'de', nl: 'van', de: 'von' };
+const SHOP = { es: 'Ver en tienda', nl: 'Bekijk', de: 'Ansehen' };
 
 function InteractiveChecklist({
   storageKey,
@@ -136,7 +141,7 @@ function InteractiveChecklist({
   const progressPercent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
 
   return (
-    <div className="interactive-checklist">
+    <div className="interactive-checklist" data-placement="scenario-checklist">
       {/* Header with progress */}
       <div className="checklist-header">
         <h3 className="checklist-title">{title}</h3>
@@ -202,6 +207,7 @@ function InteractiveChecklist({
                   {category.items.map(item => {
                     const isChecked = checkedItems.has(item.id);
                     const priority = priorityConfig[item.priority];
+                    const shop = item.affiliateUrl ? decorateUrl(item.affiliateUrl) : null;
 
                     return (
                       <label
@@ -230,6 +236,20 @@ function InteractiveChecklist({
                             <span className="item-notes">{item.notes}</span>
                           )}
                         </div>
+                        {shop && (
+                          <a
+                            href={shop.url}
+                            target="_blank"
+                            rel="sponsored nofollow noopener"
+                            data-aff={shop.merchant ?? undefined}
+                            data-aff-tagged={shop.tagged ? '1' : '0'}
+                            onClick={(e) => e.stopPropagation()}
+                            className="item-shop print:hidden"
+                            aria-label={`${SHOP[locale]}: ${item.name}`}
+                          >
+                            {SHOP[locale]}
+                          </a>
+                        )}
                       </label>
                     );
                   })}
@@ -440,6 +460,23 @@ function InteractiveChecklist({
           font-size: 12px;
           color: var(--color-text-secondary);
           white-space: nowrap;
+        }
+
+        .item-shop {
+          flex: none;
+          align-self: center;
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--color-accent-primary);
+          border: 1px solid var(--color-border);
+          border-radius: 6px;
+          padding: 4px 8px;
+          text-decoration: none;
+          white-space: nowrap;
+        }
+
+        .item-shop:hover {
+          border-color: var(--color-accent);
         }
 
         .item-notes {
