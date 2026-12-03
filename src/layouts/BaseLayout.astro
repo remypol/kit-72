@@ -337,7 +337,7 @@ const organizationSchema = {
     addressCountry: 'NL',
   },
   email: company.email,
-  vatID: company.vat,
+  ...(company.vat ? { vatID: company.vat } : {}),
   description: orgDescriptions[locale].description,
   areaServed: {
     '@type': 'Country',
