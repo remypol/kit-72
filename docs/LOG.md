@@ -286,3 +286,31 @@ What matters:
 
 - MX record added at Squarespace Domains: root, priority 10, `receive-euw1.forge.rmta.net`. Checked with `dig` at 8.8.8.8, 1.1.1.1 and the domain's own name server: the MX record is there, and the root SPF (`v=spf1 -all`) and DMARC (`p=reject`) are unchanged. Squarespace lists ten records: the nine from before plus this one.
 - Resend: verification restarted for kit-72.com only; the domain now says it is ready to send and receive. Inbox `hallo@kit-72.com` created. Nothing else in the shared account was touched: no other domain, key or suppression entry.
+
+## 33. Enquiries arrive (2026-12-01)
+
+- The owner approved both steps. `ENQUIRY_TO` in production now points to `hallo@kit-72.com`; PR 15 merged (merge commit `521567f`), which redeployed production with the new value.
+- One test enquiry through the live endpoint (`https://www.kit-72.com/api/organisation-enquiry`; the bare domain answers 308) with Resend's test address as the enquirer: HTTP 200, and Resend shows the message to `hallo@kit-72.com` as "Delivered".
+- Found: an existing webhook of another project on the shared Resend account (`email.received`) forwards every received message, kit-72.com included, to two cc-community mailboxes, with that project's support sender and "[support]" before the subject. Its reply-to is the original sender, here `hallo@kit-72.com`, not the enquirer. Nothing about that webhook was changed.
+- The owner then chose to receive enquiries directly. `ENQUIRY_TO` in production now points to the owner's own mailbox (not written here), and production was redeployed from the same commit (`vercel redeploy`, no merge). A second test enquiry was delivered there straight from Kit-72, with the enquirer as reply-to, without passing the other project's forwarder. The inbox `hallo@kit-72.com` stays for mail people send themselves; that mail is still forwarded by the webhook described above.
+
+## 34. Handbook page 1 no longer spills onto a fifth sheet; indexing requests (2026-12-01)
+
+- The other project changed its forwarder on its own branch. Mail sent to `hallo@kit-72.com` now arrives as "[kit-72] …" from `hallo@kit-72.com`, only in the owner's mailbox, with the original recipient written at the top. This was seen in the mailbox; nothing in Kit-72 or Resend was changed for it.
+- Search Console, URL inspection for the thirteen pages from section 24, `/es/es-alert/`, `/de/warnung/` and `/nl/voor-organisaties/`.
+  - Nine were already indexed.
+  - Indexing was requested for `/nl/gidsen/koken-zonder-stroom/`, `/nl/gidsen/noodtoilet/`, `/nl/scenario/extreme-kou/` and `/de/warnung/`.
+  - Section 24 gave some of these paths without `gidsen/` or `scenario/`. The paths above are the ones in the sitemap.
+- Bug: page 1 of the handbook fitted A4 with less than a millimetre to spare. A wrapped line pushed the footer onto a fifth sheet, so a double-sided print put page 2 on the back of that sheet. In 3 of 10 test builds this happened. Which builds it hit changed from run to run, because the OpenStreetMap results differ a little each time. Three things could cause the wrap:
+  - a long name, such as an AED description;
+  - a hospital address;
+  - a label under "Wie bel je".
+- Fix in `handbook/render.mjs`, for both the PDF and the web version:
+  - Names and addresses of hospitals and nearby points stay on one line and end in "…" when too long. The "'s nachts dicht" / "beperkt open" badge always stays visible.
+  - A long organisation name in the header of the partner edition ends in "…".
+  - The three boxes at the bottom use 8.8pt instead of 9.4pt, with 4 mm between them instead of 6 mm.
+  - The bottom padding of each page is 5 mm instead of 7 mm.
+- Checks:
+  - 14 test builds: ten office addresses in the partner edition, one of them with a 58-character organisation name, and four town halls without a partner. All have 4 pages.
+  - Spare room on page 1 was measured by adding a block of growing height until a fifth sheet appeared: usually 5 mm or more. The lowest was 1 mm, for a partner label that still wraps on purpose ("Waterschap, dag en nacht"). The comment in `render.mjs` now says to keep partner labels to about 20 characters.
+  - The sample images on the site were not regenerated; the difference is too small to see there.

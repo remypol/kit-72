@@ -123,7 +123,8 @@ const WEB_BAR = `<div class="webbar"><span>Dit is jouw noodhandboek.</span><butt
  *   { name, accent, contacts: [[label, value], ...], badge }
  * The name replaces the Kit-72 wordmark on page 1, the accent colours the
  * header rule and the supply panel (it must be dark enough for white text),
- * and up to two contact lines are added under "Wie bel je".
+ * and up to two contact lines are added under "Wie bel je". Keep those labels short
+ * (about 20 characters): a label that wraps costs page 1 most of its spare room.
  */
 export function renderHtml(d, { web = false, partner = null } = {}) {
   const fontUrl = web
@@ -166,14 +167,20 @@ export function renderHtml(d, { web = false, partner = null } = {}) {
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:'Public Sans Variable',Arial,sans-serif;color:#10231b;font-size:9.4pt;line-height:1.4;background:#fff}
-/* min-height, not height: a page that is too full spills onto an extra sheet, which the build reports */
-.page{width:210mm;min-height:296.6mm;padding:9mm 12mm 7mm;display:flex;flex-direction:column;gap:3.8mm;break-after:page}
+/* min-height, not height: a page that is too full spills onto an extra sheet, which the build reports.
+   Page 1 keeps about 5 mm spare: long names stay on one line (.one) and the three boxes at the bottom use 8.8pt,
+   because a wrapped label there was what pushed the footer onto a fifth sheet. */
+.page{width:210mm;min-height:296.6mm;padding:9mm 12mm 5mm;display:flex;flex-direction:column;gap:3.8mm;break-after:page}
 .page:last-child{break-after:auto}
 .page>footer{margin-top:auto}
 h1,h2,.big{font-family:'Archivo Variable',Arial,sans-serif;font-stretch:112%;font-weight:750;letter-spacing:-.02em}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;border-bottom:1.2mm solid var(--accent);padding-bottom:3.5mm}
 .brand{display:flex;align-items:center;gap:2.2mm;font-family:'Archivo Variable';font-stretch:112%;font-weight:800;font-size:12pt}
-.brand.partner{font-size:13pt;color:var(--accent)}
+.brand.partner{font-size:13pt;color:var(--accent);min-width:0}
+.brand.partner span,.one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header>div:first-child{min-width:0}
+table.fix{table-layout:fixed}
+.line{display:flex;align-items:baseline;min-width:0}.line .warn{flex:none}
 .over{font-size:8.6pt;color:#43544b;margin-top:2.4mm}
 h1{font-size:21pt;line-height:1.05}
 .place{font-family:'Archivo Variable',Arial,sans-serif;font-stretch:112%;font-weight:600;font-size:11pt;margin-top:.6mm}
@@ -205,9 +212,9 @@ tr:first-child td{border-top:.6mm solid #10231b}
 .sub{color:#43544b;font-size:7.8pt}
 .hosp{margin-bottom:2.4mm}
 .warn{font-size:7pt;background:#ffd21f;color:#1a1a00;font-weight:700;padding:.3mm 1.3mm;border-radius:1mm;vertical-align:.3mm;margin-left:1mm;white-space:nowrap}
-.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6mm;margin-top:auto}
+.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm;margin-top:auto}
 .box h2{border-bottom:.6mm solid #10231b;padding-bottom:1.2mm}
-.box li{list-style:none;padding:1.2mm 0;border-bottom:.2mm solid #c9d3c9;display:flex;justify-content:space-between;gap:3mm}
+.box li{list-style:none;font-size:8.8pt;padding:1.2mm 0;border-bottom:.2mm solid #c9d3c9;display:flex;justify-content:space-between;gap:3mm}
 .box li b{font-weight:700;white-space:nowrap}
 footer{font-size:6.8pt;color:#5f6e65;line-height:1.35;border-top:.2mm solid #c9d3c9;padding-top:2mm}
 .proof{background:#ffd21f;color:#1a1a00;font-weight:700;padding:.6mm 2mm;border-radius:1mm;font-size:7pt}
@@ -248,13 +255,13 @@ ${web ? WEB_BAR : ''}
   <div>
     <div class="hosp">
       <h2>Spoedeisende hulp</h2>
-      <table>${hospitals.length ? hospitals.map((x) => `<tr><td><strong>${esc(x.name)}</strong>${x.allDay ? '' : ` <span class="warn">${x.night ? 'beperkt open' : '’s nachts dicht'}</span>`}<div class="sub">${esc(x.address)}, ${esc(x.place)}${x.allDay ? ', dag en nacht open' : ''}</div></td><td class="d">${x.drive ? `${nl(x.drive.metres / 1000, 1)} km<div class="sub">${mins(x.drive.minutes)} met de auto</div>` : `${km(x.dist)}<div class="sub">hemelsbreed</div>`}</td></tr>`).join('') : '<tr><td>Niet gevonden; zoek zelf de dichtstbijzijnde spoedeisende hulp op.</td><td></td></tr>'}</table>
+      <table class="fix"><col><col style="width:27mm">${hospitals.length ? hospitals.map((x) => `<tr><td><div class="line"><strong class="one">${esc(x.name)}</strong>${x.allDay ? '' : `<span class="warn">${x.night ? 'beperkt open' : '’s nachts dicht'}</span>`}</div><div class="sub one">${esc(x.address)}, ${esc(x.place)}${x.allDay ? ', dag en nacht open' : ''}</div></td><td class="d">${x.drive ? `${nl(x.drive.metres / 1000, 1)} km<div class="sub">${mins(x.drive.minutes)} met de auto</div>` : `${km(x.dist)}<div class="sub">hemelsbreed</div>`}</td></tr>`).join('') : '<tr><td>Niet gevonden; zoek zelf de dichtstbijzijnde spoedeisende hulp op.</td><td></td></tr>'}</table>
       <p class="sub" style="margin-top:1mm">Bij levensgevaar bel je 112 en ga je niet zelf rijden. Bron: RIVM, opgave van de ziekenhuizen, ${esc(d.sehSource?.version ?? '2026')}.</p>
     </div>
     <h2>Het dichtst bij huis</h2>
-    <table>${rows.map((r) => r.missing
+    <table class="fix"><col><col style="width:22mm">${rows.map((r) => r.missing
       ? `<tr class="none"><td colspan="2"><span class="pin" style="background:#c3ccc5"></span><strong>${r.label}</strong><span class="sub"> niet gevonden in OpenStreetMap</span></td></tr>`
-      : `<tr><td><span class="pin" style="background:${r.color}">${r.n}</span><strong>${r.label}</strong>${r.name ? `<span class="sub"> ${esc(r.name)}</span>` : ''}${r.street ? `<div class="sub" style="margin-left:6.2mm">${esc(r.street)}</div>` : ''}</td><td class="d">${r.walk ? `${km(r.walk.metres)}<div class="sub">${r.bike ? `${mins(r.bike.minutes)} fietsen` : `${mins(r.walk.minutes)} lopen`}</div>` : `${km(r.dist)}<div class="sub">hemelsbreed</div>`}</td></tr>`).join('')}</table>
+      : `<tr><td><div class="one"><span class="pin" style="background:${r.color}">${r.n}</span><strong>${r.label}</strong>${r.name ? `<span class="sub"> ${esc(r.name)}</span>` : ''}</div>${r.street ? `<div class="sub one" style="margin-left:6.2mm">${esc(r.street)}</div>` : ''}</td><td class="d">${r.walk ? `${km(r.walk.metres)}<div class="sub">${r.bike ? `${mins(r.bike.minutes)} fietsen` : `${mins(r.walk.minutes)} lopen`}</div>` : `${km(r.dist)}<div class="sub">hemelsbreed</div>`}</td></tr>`).join('')}</table>
   </div>
 </section>
 
