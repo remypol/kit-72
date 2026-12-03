@@ -324,3 +324,21 @@ What matters:
 - The contact address on these pages is now `hallo@kit-72.com` (section 33). The note that the address is shared with another service is gone.
 - SFM Studios' VAT number is not known yet. `company.vat` is `null`; the VAT line and `vatID` in the schema are left out until the owner gives the number. It must be added before or soon after this goes live, because the German Impressum has to show it.
 - Checks: build and `seo_audit.py` without new problems; no page in the build still mentions CCC Impact, its KvK or VAT number, or invoicenavigator.
+
+## 36. Kit-72 earns through Awin: EcoFlow NL and ALLPOWERS NL (2026-12-03)
+
+- The tapwater project reads Awin with a read-only API token (`tapwater/scripts/awin.ts`). Its `programmes` command was run once, from that project, without changing anything. Awin publisher 2996923 has kit-72.com as a promotional space (section 15) and these relationships:
+  - joined: EcoFlow NL (123332, 5 %), ALLPOWERS NL (125964, 5 %) and Univé NL (8519, up to €90 per sale). Kit-72 applied for all three on 17 November.
+  - pending: Overstappen NL.
+  - rejected: ration1.de.
+- The account is shared with tapwater.uk. A second Awin account for Kit-72 would need every advertiser to approve again. Instead, every Kit-72 link carries `clickref=kit72`; Awin passes it on as `utm_id=2996923_kit72`, and its reports can split Kit-72 out. Nothing in the Awin account was changed.
+- `src/lib/affiliate.ts`:
+  - recognises `nl.ecoflow.com` and `iallpowers.nl` and turns their links into Awin links;
+  - the publisher id 2996923 is the default, so no Vercel setting is needed;
+  - ration1 is no longer turned into an Awin link, because it declined.
+- The power station on `/nl/scenario/stroomstoring/` now links to EcoFlow's power station overview instead of a bol.com search. The Dutch affiliate disclaimer names EcoFlow and ALLPOWERS via Awin.
+- Checks:
+  - `decorateUrl` gives the expected link for both shops and leaves the others alone.
+  - The EcoFlow link was followed to the shop and ends on the overview page with `utm_id=2996923_kit72`. That made one test click in Awin.
+  - Build and `seo_audit.py` show no new problems.
+- Still to do: EcoFlow and ALLPOWERS run separate programmes for Germany and Spain, where most of Kit-72's search traffic comes from (Search Console, 28 days to 1 December: 131 clicks, Spain 77 and Germany 40 over three months). Applying to those needs the Awin dashboard. Univé has no page on Kit-72 to link from yet.

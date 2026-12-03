@@ -9,7 +9,7 @@
  * configured keeps its plain link, so nothing breaks before sign-up.
  */
 
-export type Merchant = 'amazon' | 'bol' | 'ration1' | 'sichersatt';
+export type Merchant = 'amazon' | 'bol' | 'ration1' | 'sichersatt' | 'ecoflow' | 'allpowers';
 
 export interface AffiliateConfig {
   amazonTags: Partial<Record<'es' | 'de' | 'nl', string>>;
@@ -17,10 +17,23 @@ export interface AffiliateConfig {
   awinPublisherId?: string;
 }
 
-/** Awin advertiser IDs (verified on the Awin merchant profile pages). */
+/**
+ * Awin advertiser IDs. Only programmes that accepted publisher 2996923 belong
+ * here; Awin forwards a link for any other programme but pays nothing for it.
+ * EcoFlow NL and ALLPOWERS NL accepted on 3 Dec 2026 (5 % each). ration1.de
+ * declined, so its links stay plain.
+ */
 const AWIN_MERCHANT_IDS: Partial<Record<Merchant, string>> = {
-  ration1: '23193',
+  ecoflow: '123332',
+  allpowers: '125964',
 };
+
+/**
+ * Awin publisher account 2996923 is shared with tapwater.uk. Every Kit-72 link
+ * carries clickref "kit72", so Awin's reports can split Kit-72's sales out.
+ */
+const AWIN_PUBLISHER_ID = '2996923';
+const AWIN_CLICKREF = 'kit72';
 
 export interface DecoratedLink {
   url: string;
@@ -40,7 +53,7 @@ export function configFromEnv(e: Record<string, string | undefined> = env): Affi
       nl: clean(e.PUBLIC_AMAZON_TAG_NL),
     },
     bolPartnerId: clean(e.PUBLIC_BOL_PARTNER_ID),
-    awinPublisherId: clean(e.PUBLIC_AWIN_PUBLISHER_ID),
+    awinPublisherId: clean(e.PUBLIC_AWIN_PUBLISHER_ID) ?? AWIN_PUBLISHER_ID,
   };
 }
 
@@ -55,6 +68,8 @@ export function merchantOf(rawUrl: string): Merchant | null {
   if (host === 'bol.com' || host === 'partner.bol.com') return 'bol';
   if (host === 'ration1.de') return 'ration1';
   if (host === 'sichersatt.de') return 'sichersatt';
+  if (host === 'nl.ecoflow.com') return 'ecoflow';
+  if (host === 'iallpowers.nl') return 'allpowers';
   return null;
 }
 
@@ -92,13 +107,14 @@ export function decorateUrl(rawUrl: string, cfg: AffiliateConfig = configFromEnv
     const out = new URL('https://www.awin1.com/cread.php');
     out.searchParams.set('awinmid', mid);
     out.searchParams.set('awinaffid', cfg.awinPublisherId);
+    out.searchParams.set('clickref', AWIN_CLICKREF);
     out.searchParams.set('ued', rawUrl);
     return { url: out.toString(), merchant, tagged: true };
   }
   return { url: rawUrl, merchant, tagged: false };
 }
 
-const ANCHOR_RE = /<a\b([^>]*?)\bhref="(https:\/\/(?:www\.)?(?:amazon\.(?:es|de|nl)|bol\.com|ration1\.de|sichersatt\.de)[^"]*)"([^>]*)>/g;
+const ANCHOR_RE = /<a\b([^>]*?)\bhref="(https:\/\/(?:www\.)?(?:amazon\.(?:es|de|nl)|bol\.com|ration1\.de|sichersatt\.de|nl\.ecoflow\.com|iallpowers\.nl)[^"]*)"([^>]*)>/g;
 
 /** Rewrites every shop anchor in an HTML document. Pure; used by the middleware. */
 export function decorateHtml(html: string, cfg: AffiliateConfig = configFromEnv()): string {
